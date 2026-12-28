@@ -1,13 +1,14 @@
 import { dictionaries } from '@/content';
 import { REGISTRATION_FORM_URL } from '@/lib/config';
-import { localizedPath, routes } from '@/lib/links';
+import { routes, sitePath } from '@/lib/links';
 import { ButtonLink, buttonClassName } from '@/components/ButtonLink';
 import { ArrowRight, ArrowUpRight } from '@/components/icons';
 
 /**
  * Bilingual 404 page rendered inside the locale layout with header and footer.
  * Each language block links to its own home and experiences page using explicit
- * paths (Arabic unprefixed, English under /en).
+ * paths (Arabic under /ar-EG, English under /en), including the production
+ * basePath and trailing slash.
  */
 export default function LocaleNotFound() {
   const ar = dictionaries['ar-EG'];
@@ -35,7 +36,7 @@ export default function LocaleNotFound() {
               <p className="mt-4 text-base leading-8 text-navy/70">{ar.notFound.body}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
-                  href={localizedPath('ar-EG', routes.home)}
+                  href={sitePath('ar-EG', routes.home)}
                   hrefLang="ar-EG"
                   className={buttonClassName('primary')}
                 >
@@ -43,7 +44,7 @@ export default function LocaleNotFound() {
                   <ArrowRight className="h-4 w-4 shrink-0 flip-x-rtl" aria-hidden="true" />
                 </a>
                 <a
-                  href={localizedPath('ar-EG', routes.experiences)}
+                  href={sitePath('ar-EG', routes.experiences)}
                   hrefLang="ar-EG"
                   className={buttonClassName('secondary')}
                 >
@@ -72,12 +73,12 @@ export default function LocaleNotFound() {
               <h2 className="mt-3 text-3xl font-semibold leading-[1.3] sm:text-4xl">{en.notFound.title}</h2>
               <p className="mt-4 text-base leading-8 text-navy/70">{en.notFound.body}</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <a href={localizedPath('en', routes.home)} hrefLang="en" className={buttonClassName('primary')}>
+                <a href={sitePath('en', routes.home)} hrefLang="en" className={buttonClassName('primary')}>
                   <span>{en.notFound.homeCta}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </a>
                 <a
-                  href={localizedPath('en', routes.experiences)}
+                  href={sitePath('en', routes.experiences)}
                   hrefLang="en"
                   className={buttonClassName('secondary')}
                 >

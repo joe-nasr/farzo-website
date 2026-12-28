@@ -1,5 +1,7 @@
 import type { ExperienceSlug } from '@/lib/content-keys';
-import { routing, type Locale } from '@/i18n/routing';
+import type { Locale } from '@/i18n/routing';
+import { BASE_PATH, withBasePath } from '@/lib/base-path';
+import { getSiteUrl } from '@/lib/seo';
 
 export const routes = {
   home: '/',
@@ -27,16 +29,63 @@ export const navRoutes = {
   terms: routes.terms,
 } as const;
 
-/** Build a public href for a locale. Arabic (the default locale) is unprefixed. */
+/** Ensure an app path has a leading slash and a trailing slash (never a double slash). */
+export function normalizeAppPath(path: string): string {
+  if (!path || path === '/') return '/';
+  const withLeading = path.startsWith('/') ? path : `/${path}`;
+  const collapsed = withLeading.replace(/\/{2,}/g, '/');
+  return collapsed.endsWith('/') ? collapsed : `${collapsed}/`;
+}
+
+/**
+ * Build a locale-prefixed public path with a trailing slash, without the
+ * basePath. next-intl adds the basePath itself for `<Link>`; use `sitePath`
+ * for plain anchors and `pageUrl` for absolute SEO URLs.
+ */
 export function localizedPath(locale: Locale, path: string): string {
-  const isDefault = locale === routing.defaultLocale;
-  if (isDefault) return path || '/';
-  if (!path || path === '/') return `/${locale}`;
-  return `/${locale}${path.startsWith('/') ? path : `/${path}`}`;
+  const normalized = normalizeAppPath(path);
+  return normalized === '/' ? `/${locale}/` : `/${locale}${normalized}`;
+}
+
+/** Build a site-relative href including the production basePath and trailing slash. */
+export function sitePath(locale: Locale, path: string): string {
+  return withBasePath(localizedPath(locale, path));
 }
 
 export function absoluteUrl(siteUrl: string, path: string): string {
-  return `${siteUrl.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+  return `${siteUrl.replace(/\/+$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+function siteHasBasePath(siteUrl: string): boolean {
+  if (!BASE_PATH) return false;
+  try {
+    return new URL(siteUrl).pathname.replace(/\/+$/, '') === BASE_PATH;
+  } catch {
+    return siteUrl.replace(/\/+$/, '').endsWith(BASE_PATH);
+  }
+}
+
+/**
+ * Absolute, indexable URL for a localized page, always including the
+ * production basePath and trailing slash (for example
+ * https://joe-nasr.github.io/farzo-website/ar-EG/).
+ */
+export function pageUrl(locale: Locale, path: string): string {
+  const siteUrl = getSiteUrl().replace(/\/+$/, '');
+  const localized = localizedPath(locale, path);
+  return `${siteUrl}${siteHasBasePath(siteUrl) ? localized : withBasePath(localized)}`;
+}
+
+/** Absolute URL for a file in /public, with the production basePath applied once. */
+export function assetUrl(path: string): string {
+  const siteUrl = getSiteUrl();
+  let origin = siteUrl;
+  try {
+    origin = new URL(siteUrl).origin;
+  } catch {
+    origin = siteUrl.replace(/\/+$/, '');
+  }
+  return `${origin}${withBasePath(path)}`;
 }
 
 export const publicPagePaths = [

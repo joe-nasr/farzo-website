@@ -7,6 +7,7 @@ import { getDictionary } from '@/content';
 import { routing } from '@/i18n/routing';
 import { getDirection, isLocale } from '@/i18n/routing';
 import { LOGO_PATH } from '@/lib/config';
+import { assetUrl } from '@/lib/links';
 import { buildOrganizationJsonLd } from '@/lib/metadata';
 import { getSiteUrl } from '@/lib/seo';
 import { Footer } from '@/components/Footer';
@@ -54,6 +55,8 @@ type LocaleLayoutProps = {
   params: Promise<{ locale: string }>;
 };
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -61,12 +64,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Omit<LocaleLayoutProps, 'children'>): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
+  setRequestLocale(locale);
 
   const dict = await getDictionary(locale);
-  const siteUrl = getSiteUrl();
+  const siteUrl = getSiteUrl().replace(/\/+$/, '');
+  const logoUrl = assetUrl(LOGO_PATH);
 
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(`${siteUrl}/`),
     applicationName: dict.meta.siteName,
     title: {
       default: dict.meta.pages.home.title,
@@ -74,8 +79,8 @@ export async function generateMetadata({ params }: Omit<LocaleLayoutProps, 'chil
     },
     description: dict.meta.pages.home.description,
     icons: {
-      icon: [{ url: LOGO_PATH, type: 'image/png', sizes: '4000x4000' }],
-      apple: [{ url: LOGO_PATH, type: 'image/png', sizes: '4000x4000' }],
+      icon: [{ url: logoUrl, type: 'image/png', sizes: '4000x4000' }],
+      apple: [{ url: logoUrl, type: 'image/png', sizes: '4000x4000' }],
     },
     formatDetection: {
       telephone: false,

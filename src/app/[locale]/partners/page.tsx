@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { getDictionary } from '@/content';
-import { isLocale } from '@/i18n/routing';
+import { isLocale, routing } from '@/i18n/routing';
 import { partnerStrengthKeys } from '@/lib/content-keys';
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '@/lib/config';
 import { routes } from '@/lib/links';
@@ -17,9 +17,16 @@ type PageProps = {
   params: Promise<{ locale: string }>;
 };
 
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
+  setRequestLocale(locale);
   const dict = await getDictionary(locale);
   return buildPageMetadata({
     locale,

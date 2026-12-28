@@ -34,8 +34,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * Global fallback for URLs that never match a locale route (for example, paths
- * outside the i18n middleware). Shown in Arabic (default) and English together.
+ * Global fallback 404 for unmatched URLs on the static GitHub Pages export.
+ * Shown in Arabic (default) and English together; next/link adds the production
+ * basePath automatically.
  */
 export default function GlobalNotFound() {
   const ar = dictionaries['ar-EG'];
@@ -56,13 +57,13 @@ export default function GlobalNotFound() {
                 <p className="mt-3 text-base leading-8 text-navy/70">{ar.notFound.body}</p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
-                    href="/"
+                    href="/ar-EG/"
                     className="inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-5 py-2.5 text-sm font-semibold leading-6 text-white transition-colors hover:bg-forest"
                   >
                     {ar.notFound.homeCta}
                   </Link>
                   <Link
-                    href="/experiences"
+                    href="/ar-EG/experiences/"
                     className="inline-flex min-h-11 items-center justify-center rounded-full border border-navy/20 bg-white px-5 py-2.5 text-sm font-semibold leading-6 text-navy transition-colors hover:border-navy hover:bg-sand"
                   >
                     {ar.notFound.experiencesCta}
@@ -75,13 +76,13 @@ export default function GlobalNotFound() {
                 <p className="mt-3 text-base leading-8 text-navy/70">{en.notFound.body}</p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
-                    href="/en"
+                    href="/en/"
                     className="inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-5 py-2.5 text-sm font-semibold leading-6 text-white transition-colors hover:bg-forest"
                   >
                     {en.notFound.homeCta}
                   </Link>
                   <Link
-                    href="/en/experiences"
+                    href="/en/experiences/"
                     className="inline-flex min-h-11 items-center justify-center rounded-full border border-navy/20 bg-white px-5 py-2.5 text-sm font-semibold leading-6 text-navy transition-colors hover:border-navy hover:bg-sand"
                   >
                     {en.notFound.experiencesCta}

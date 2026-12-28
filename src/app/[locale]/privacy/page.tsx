@@ -22,6 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
+  setRequestLocale(locale);
   const dict = await getDictionary(locale);
   return buildPageMetadata({
     locale,

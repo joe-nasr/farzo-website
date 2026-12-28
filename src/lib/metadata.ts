@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { routing, type Locale } from '@/i18n/routing';
-import { localizedPath } from '@/lib/links';
+import { assetUrl, pageUrl } from '@/lib/links';
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE,
@@ -30,18 +30,17 @@ export function buildPageMetadata({
   ogImageAlt,
   noIndex = false,
 }: BuildMetadataInput): Metadata {
-  const siteUrl = getSiteUrl();
-  const canonicalPath = localizedPath(locale, path);
-  const canonical = `${siteUrl}${canonicalPath === '/' ? '' : canonicalPath}`;
+  const siteUrl = getSiteUrl().replace(/\/+$/, '');
+  const canonical = pageUrl(locale, path);
 
   const languages: Record<string, string> = {};
   for (const l of routing.locales) {
-    languages[l] = `${siteUrl}${localizedPath(l, path) === '/' ? '' : localizedPath(l, path)}`;
+    languages[l] = pageUrl(l, path);
   }
-  languages['x-default'] = `${siteUrl}${localizedPath(routing.defaultLocale, path) === '/' ? '' : localizedPath(routing.defaultLocale, path)}`;
+  languages['x-default'] = pageUrl(routing.defaultLocale, path);
 
   const image = {
-    url: `${siteUrl}${OG_IMAGE_PATH}`,
+    url: assetUrl(OG_IMAGE_PATH),
     width: OG_IMAGE_WIDTH,
     height: OG_IMAGE_HEIGHT,
     alt: ogImageAlt,
@@ -49,7 +48,7 @@ export function buildPageMetadata({
   };
 
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(`${siteUrl}/`),
     title: meta.title,
     description: meta.description,
     applicationName: SITE_NAME,
@@ -82,16 +81,15 @@ export function buildPageMetadata({
 }
 
 export function buildOrganizationJsonLd(locale: Locale, dictionary: Dictionary) {
-  const siteUrl = getSiteUrl();
-  const base = siteUrl.replace(/\/$/, '');
+  const base = getSiteUrl().replace(/\/+$/, '');
 
   const org: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': `${base}/#organization`,
     name: SITE_NAME,
-    url: locale === routing.defaultLocale ? `${base}/` : `${base}/${locale}`,
-    logo: `${base}${LOGO_PATH}`,
+    url: pageUrl(locale, '/'),
+    logo: assetUrl(LOGO_PATH),
     description: dictionary.brand.description,
     email: CONTACT_EMAIL,
     telephone: CONTACT_PHONE,

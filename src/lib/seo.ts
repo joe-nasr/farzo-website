@@ -3,12 +3,14 @@ function normalizeUrl(url: string): string {
   return withProtocol.replace(/\/+$/, '');
 }
 
+const PRODUCTION_FALLBACK_URL = 'https://joe-nasr.github.io/farzo-website';
+
 /**
  * Resolve the public site URL. Priority:
- * 1. NEXT_PUBLIC_SITE_URL (set this to the real domain before launch)
+ * 1. NEXT_PUBLIC_SITE_URL (GitHub Pages URL in production)
  * 2. Vercel production URL
  * 3. Vercel deployment URL
- * 4. Local development fallback
+ * 4. GitHub Pages URL in production builds, localhost in development
  */
 export function getSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -20,5 +22,5 @@ export function getSiteUrl(): string {
   const vercel = process.env.VERCEL_URL?.trim();
   if (vercel) return normalizeUrl(vercel);
 
-  return 'http://localhost:3000';
+  return process.env.NODE_ENV === 'production' ? PRODUCTION_FALLBACK_URL : 'http://localhost:3000';
 }

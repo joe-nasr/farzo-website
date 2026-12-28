@@ -5,7 +5,7 @@ import { usePathname } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { Dictionary } from '@/content/types';
 import { cn } from '@/lib/cn';
-import { localizedPath } from '@/lib/links';
+import { sitePath } from '@/lib/links';
 
 type LanguageToggleProps = {
   labels: Dictionary['language'];
@@ -22,10 +22,9 @@ const options: Array<{ locale: Locale; key: 'arabic' | 'english'; lang: string }
 ];
 
 /**
- * Switches between Arabic (default, unprefixed, e.g. /about) and English
- * (prefix /en, e.g. /en/about) while preserving the current route. Dynamic
- * experience routes keep the same slug. Links are built explicitly with
- * localizedPath so Arabic never appears with an /ar-EG prefix.
+ * Switches between Arabic (/ar-EG/about/) and English (/en/about/) while
+ * preserving the current route. Dynamic experience routes keep the same slug.
+ * Links include the production basePath and trailing slash via `sitePath`.
  *
  * Plain anchors are used on purpose: a language switch is a full page load in
  * the new language, and it avoids the client router prefetching missing paths
@@ -46,7 +45,7 @@ export function LanguageToggle({ labels, className, onNavigate, groupLabel }: La
         return (
           <a
             key={option.locale}
-            href={localizedPath(option.locale, pathname)}
+            href={sitePath(option.locale, pathname || '/')}
             hrefLang={option.locale}
             lang={option.lang}
             onClick={onNavigate}

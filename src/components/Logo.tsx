@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { LOGO_PATH } from '@/lib/config';
+import { withBasePath } from '@/lib/base-path';
 import { cn } from '@/lib/cn';
 
 type LogoProps = {
@@ -13,12 +14,13 @@ type LogoProps = {
 /**
  * FARZO logo. The source PNG sits on a white background, so only place this on
  * white or off-white surfaces. Swap the file at /public/brand/logo.png to update
- * the mark everywhere without changing this API.
+ * the mark everywhere without changing this API. `next/image` requires the
+ * basePath to be added manually for static exports on GitHub Pages.
  */
 export function Logo({ alt, size = 72, priority = false, className }: LogoProps) {
   return (
     <Image
-      src={LOGO_PATH}
+      src={withBasePath(LOGO_PATH)}
       alt={alt}
       width={320}
       height={320}

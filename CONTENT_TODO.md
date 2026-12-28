@@ -37,8 +37,8 @@ Where: `experiences.detail.blocks` in both dictionaries, plus the FAQ answer `fa
 Action: once details differ per experience, extend `experiences.items.<slug>` (and `types.ts`) with its own details block instead of the shared one. No prices, durations or inclusions have been invented.
 
 ### 1.3 Production domain & site URL
-- [ ] **Production domain name** (e.g. `farzo.eg` or another). No domain has been guessed.
-- [ ] Set `NEXT_PUBLIC_SITE_URL` in the hosting environment (Vercel → Project Settings → Environment Variables) before launch. Until then canonical, `hreflang`, Open Graph image URLs, `sitemap.xml` and JSON-LD fall back to `http://localhost:3000` outside Vercel.
+- [ ] **Custom production domain name** (optional; e.g. `farzo.eg` or another). No custom domain has been guessed; the current deployment target is GitHub Pages at `https://joe-nasr.github.io/farzo-website`.
+- [ ] The GitHub Actions workflow `.github/workflows/deploy.yml` sets `NEXT_PUBLIC_SITE_URL=https://joe-nasr.github.io/farzo-website` and `NEXT_PUBLIC_BASE_PATH=/farzo-website` for production builds. If a custom domain is later confirmed, update those values (and `basePath`/`assetPrefix` in `next.config.ts` if the site is no longer served under `/farzo-website`) so canonical, `hreflang`, Open Graph image URLs, `sitemap.xml`, `robots.txt` and JSON-LD point at the real domain. Without the env vars, production builds fall back to `https://joe-nasr.github.io/farzo-website`; local development uses `http://localhost:3000`.
 
 ---
 
@@ -121,7 +121,7 @@ Both pages display a “Draft — not legally approved” badge and placeholder 
 
 ## 4. Assets & brand identity
 
-- [~] **Logo** — `assets/logo.png` (untouched original, 4000×4000 PNG, **white background**) and byte-identical `public/brand/logo.png` served at `/brand/logo.png`. Constrained to white/off-white surfaces only, no crop/filter/shadow. If a transparent or vector (SVG) version is supplied, replace `public/brand/logo.png` (and update alt text if the wording changes). Confirm the brand fonts (Baloo 2 + Inter for English; Baloo Bhaijaan 2 + IBM Plex Sans Arabic for Arabic) and palette tokens in `globals.css` are the official ones.
+- [~] **Logo** — `assets/logo.png` (untouched original, 4000×4000 PNG, **white background**) and byte-identical `public/brand/logo.png` served at `/brand/logo.png` locally and `/farzo-website/brand/logo.png` in production. Constrained to white/off-white surfaces only, no crop/filter/shadow. If a transparent or vector (SVG) version is supplied, replace `public/brand/logo.png` (and update alt text if the wording changes). Confirm the brand fonts (Baloo 2 + Inter for English; Baloo Bhaijaan 2 + IBM Plex Sans Arabic for Arabic) and palette tokens in `globals.css` are the official ones.
 - [~] **Open Graph image** — `public/brand/og-image.png` (1200×630) was generated as a faithful on-brand composition (logo card, positioning line, Arabic tagline, navy safety pill, lime location pill). Replace it if the owner prefers real photography or different wording; update `OG_IMAGE_WIDTH`/`OG_IMAGE_HEIGHT` only if dimensions change. `meta.ogImageAlt` in both dictionaries describes the logo/positioning card.
 - [ ] **Favicon** — currently uses `/brand/logo.png` (4000×4000) as icon. Optionally add a dedicated small favicon/apple-touch icon if supplied (update `icons` in `src/app/[locale]/layout.tsx` and `src/app/global-not-found.tsx`).
 
@@ -167,7 +167,7 @@ The build proceeded with honest placeholders because answers to the initial clar
 - [ ] Authentic photo(s) replace `PhotoPlaceholder`; art-direction placeholder copy removed.
 - [ ] Legal pages approved, `noindex` removed, added to sitemap, draft badge removed.
 - [ ] Safety/welfare documentation supplied or the “to be published” cards kept honest.
-- [ ] `NEXT_PUBLIC_SITE_URL` set to the production domain.
+- [ ] `NEXT_PUBLIC_SITE_URL` (and `NEXT_PUBLIC_BASE_PATH` for GitHub Pages) set for the production build — the deploy workflow sets both for `https://joe-nasr.github.io/farzo-website`.
 - [ ] Optional: WhatsApp number, new logo/OG image/favicon.
-- [ ] Post-deploy verification: `/robots.txt`, `/sitemap.xml`, canonical + `hreflang` tags, `/brand/og-image.png`, 404 handling, share previews (Open Graph/Twitter), Arabic RTL and English LTR pages on mobile.
+- [ ] Post-deploy verification (GitHub Pages paths): `/farzo-website/robots.txt`, `/farzo-website/sitemap.xml`, canonical + `hreflang` tags, `/farzo-website/brand/og-image.png`, `/farzo-website/` → `/farzo-website/ar-EG/` redirect, 404 handling via `out/404.html`, share previews (Open Graph/Twitter), Arabic RTL and English LTR pages on mobile.
 - [ ] Run `npm run lint`, `npm run typecheck`, `npm run build` after all content edits.

@@ -38,6 +38,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale) || !isExperienceSlug(slug)) return {};
+  setRequestLocale(locale);
   const dict = await getDictionary(locale);
   return buildPageMetadata({
     locale,
